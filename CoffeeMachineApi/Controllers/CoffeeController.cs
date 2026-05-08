@@ -25,9 +25,9 @@ public class CoffeeController : ControllerBase
     [HttpGet("/brew-coffee")]
     public IActionResult BrewCoffee()
     {
-        var now = _dateTimeProvider.Now;
+       var now = _dateTimeProvider.Now;
 
-        // April 1st => 418 I'm a teapot
+        // April 1st
         if (now.Month == 4 && now.Day == 1)
         {
             return StatusCode(StatusCodes.Status418ImATeapot);
@@ -35,16 +35,23 @@ public class CoffeeController : ControllerBase
 
         var requestCount = _counterService.IncrementAndGet();
 
-        // Every 5th request => 503 Service Unavailable
+        // Every 5th request
         if (requestCount % 5 == 0)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
 
+        var temperature =
+            await _weatherService.GetCurrentTemperatureAsync();
+
+        var message =
+            temperature > 30
+                ? "Your refreshing iced coffee is ready"
+                : "Your piping hot coffee is ready";
 
         var response = new BrewCoffeeResponse
         {
-            Message = "Your piping hot coffee is ready",
+            Message = message,
             Prepared = now.ToString("yyyy-MM-ddTHH:mm:sszzz")
         };
 
